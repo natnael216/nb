@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Link Mini App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* User-requested Telegram Dark Style */
+    body {
+      background-color: #1e1e2d; /* Telegram-style dark */
+      color: #fff;
+      font-family: sans-serif;
+      margin: 0;
+      padding: 20px;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    ::selection {
+      background: none;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #55acee; /* Highlight color for title */
+    }
+
+    p {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      border-left: 4px solid #55acee;
+      padding-left: 15px;
+      margin-top: 20px;
+      padding-top: 5px;
+      padding-bottom: 5px;
+    }
+
+    #content-wrapper {
+      max-width: 100%;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Media query styles are kept as requested */
+    @media screen {
+      body:after {
+        content: '';
+        display: block;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        pointer-events: none;
+        background: rgba(0, 0, 0, 0);
+        z-index: 9999;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="content-wrapper">
+    <h1 id="title">Initializing...</h1>
+    <p id="content">Waiting for Telegram Web App data...</p>
+  </div>
+
+  <!-- Include the Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <script>
+    // Define the content for each 'startapp' parameter.
+    // The keys (ab1, ab2, ab3) correspond to what you pass in the deep link:
+    // https://t.me/botname_bot?startapp=ab1
+    const topics = {
+      "ab1": {
+        title: "Deep Link Topic 1: Financial Markets",
+        content: `You reached this page via the 'ab1' deep link.
+
+Topic: Introduction to Financial Markets.
+Content: Financial markets are where people trade securities (stocks, bonds, currencies, etc.) at low transaction costs. They provide liquidity for businesses to raise capital and allow investors to manage risk.
+
+Example Link: https://t.me/botname_bot?startapp=ab1`
+      },
+      "ab2": {
+        title: "Deep Link Topic 2: Microeconomics",
+        content: `You reached this page via the 'ab2' deep link.
+
+Topic: Consumer Choice and Utility.
+Content: Microeconomics focuses on the actions of individual agents, like households and firms. The concept of utility describes the satisfaction derived from consuming goods and services, influencing consumer demand.
+
+Example Link: https://t.me/botname_bot?startapp=ab2`
+      },
+      "ab3": {
+        title: "Deep Link Topic 3: Macroeconomics",
+        content: `You reached this page via the 'ab3' deep link.
+
+Topic: Monetary Policy and Interest Rates.
+Content: Macroeconomics studies the economy as a whole. Monetary policy refers to actions undertaken by a central bank to manipulate the money supply to achieve macroeconomic goals, such as controlling inflation and maximizing employment.
+
+Example Link: https://t.me/botname_bot?startapp=ab3`
+      },
+      // You can continue adding more topics like this:
+      /*
+      "ab4": {
+        title: "Deep Link Topic 4: Trade Theory",
+        content: "Content about Comparative Advantage..."
+      }
+      */
+    };
+
+    /**
+     * Updates the content displayed on the page based on the topic key.
+     * @param {string | null} topicKey - The key from the start_param (e.g., 'ab1').
+     */
+    function updateContent(topicKey) {
+      const titleElement = document.getElementById("title");
+      const contentElement = document.getElementById("content");
+      const topic = topics[topicKey];
+
+      if (topic) {
+        // Topic found, display the specific content
+        titleElement.textContent = topic.title;
+        contentElement.textContent = topic.content;
+      } else {
+        // Topic not found, display an error or fallback message
+        titleElement.textContent = "Welcome to the Mini App!";
+        contentElement.textContent = 
+          "This is the default welcome page. To see specific content, use a deep link with a recognized 'startapp' parameter (e.g., ?startapp=ab1).\n\n" +
+          "Current Topic Key: " + (topicKey || "None/Unknown");
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      let topicKey = null;
+
+      if (window.Telegram && window.Telegram.WebApp) {
+        // 1. Initialize Telegram Web App and check for start_param
+        window.Telegram.WebApp.ready();
+        
+        // Telegram passes deep link data in initDataUnsafe.start_param
+        if (Telegram.WebApp.initDataUnsafe?.start_param) {
+          topicKey = Telegram.WebApp.initDataUnsafe.start_param;
+        }
+
+        // Optional: Set the app background color to match the Telegram theme
+        Telegram.WebApp.setBackgroundColor('#1e1e2d');
+        Telegram.WebApp.setHeaderColor('#1e1e2d');
+
+      }
+
+      // Fallback for testing outside of Telegram (reading '?topic=ab1' from the URL)
+      if (!topicKey) {
+        const urlParams = new URLSearchParams(window.location.search);
+        topicKey = urlParams.get("topic"); 
+        // Note: In a real Telegram environment, only start_param is used.
+      }
+
+      // Update the page content
+      updateContent(topicKey);
+    });
+  </script>
+</body>
+</html>
